@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+/* =====================================================================
+   THE SHOP LIST
+   One object per shop. To add a shop, copy any line below, paste it
+   inside the brackets, and change the six fields:
+
+     name      the shop's name, as it writes it
+     url       the full address, starting with https://
+     niche     use an existing niche name exactly to join that group;
+               a new name starts a new niche (and a new stop on the reel)
+     location  city and state, or city and country
+     why       one line on why it is worth a look
+     verified  the day you last checked the site, as YYYY-MM-DD
+
+   Keep the commas between objects. Save, then reload the page.
+   ===================================================================== */
+const SHOPS = [
+  // Coffee and tea
+  { name: "SEY Coffee", url: "https://www.seycoffee.com/", niche: "Coffee and tea", location: "Brooklyn, New York", why: "A micro roastery that buys the coffees it finds inspiring, “no matter how high the cost or how small the lot.”", verified: "2026-12-03" },
+  { name: "Hydrangea Coffee Roasters", url: "https://hydrangea.coffee/", niche: "Coffee and tea", location: "Berkeley, California", why: "Takes orders all week, roasts them on the weekend and ships them the following Monday.", verified: "2026-12-03" },
+  { name: "Passenger Coffee", url: "https://drinkpassenger.com/", niche: "Coffee and tea", location: "Lancaster, Pennsylvania", why: "Started in 2014 pouring coffee from a converted Airstream, and keeps all of its green coffee in a freezer.", verified: "2026-12-03" },
+  { name: "Yunnan Sourcing", url: "https://yunnansourcing.com/", niche: "Coffee and tea", location: "Kunming, China", why: "Pu-erh and other Yunnan teas sent straight from Kunming, with its own small-parcel service to the US.", verified: "2026-12-03" },
+  { name: "What-Cha", url: "https://what-cha.com/", niche: "Coffee and tea", location: "United Kingdom", why: "Alistair and his dad buy direct from small tea farms in regions too little-known to get much attention.", verified: "2026-12-03" },
+  { name: "Song Tea & Ceramics", url: "https://songtea.com/", niche: "Coffee and tea", location: "San Francisco, California", why: "Founded by Peter Luong in 2013: thirty-odd loose-leaf teas beside ceramics from China, Taiwan and the US.", verified: "2026-12-03" },
+
+  // Pantry and hot sauce
+  { name: "Masienda", url: "https://masienda.com/", niche: "Pantry and hot sauce", location: "Los Angeles, California", why: "A masa specialist since 2014, collectively owned by the team that runs it.", verified: "2026-12-03" },
+  { name: "Kalustyan’s", url: "https://foodsofnations.com/", niche: "Pantry and hot sauce", location: "New York, New York", why: "The Lexington Avenue spice shop an Armenian immigrant opened in 1944, stocked with hard-to-find ingredients.", verified: "2026-12-03" },
+  { name: "Bourbon Barrel Foods", url: "https://bourbonbarrelfoods.com/", niche: "Pantry and hot sauce", location: "Louisville, Kentucky", why: "Began with soy sauce brewed in a basement; smokes sea salt and spices over bourbon barrel staves.", verified: "2026-12-03" },
+  { name: "TorchBearer Sauces", url: "https://www.torchbearersauces.com/", niche: "Pantry and hot sauce", location: "Pennsylvania", why: "A family hot sauce maker, twenty years on from friends swapping homemade sauces.", verified: "2026-12-03" },
+  { name: "Sfoglini", url: "https://www.sfoglini.com/", niche: "Pantry and hot sauce", location: "Coxsackie, New York", why: "Began in 2012 in a 700-square-foot Brooklyn “pasta laboratory,” using organic semolina and New York grains.", verified: "2026-12-03" },
+
+  // Kitchen tools
+  { name: "The Wok Shop", url: "https://wokshop.com/", niche: "Kitchen tools", location: "San Francisco, California", why: "Tane Chan’s family shop in Chinatown, selling woks and hard-to-find Asian cooking tools for decades.", verified: "2026-12-03" },
+  { name: "Korin", url: "https://www.korin.com/", niche: "Kitchen tools", location: "New York, New York", why: "Japanese chef knives and tableware from a Tribeca shop that has been at it since 1982.", verified: "2026-12-03" },
+  { name: "Japanese Knife Imports", url: "https://www.japaneseknifeimports.com/", niche: "Kitchen tools", location: "Beverly Hills, California", why: "“A small group of passionate knife dorks” importing knives from small makers in Japan.", verified: "2026-12-03" },
+  { name: "Bernal Cutlery", url: "https://bernalcutlery.com/", niche: "Kitchen tools", location: "San Francisco, California", why: "Started in 2005 as a sharpening service in the back utility room of a Bernal Heights apartment.", verified: "2026-12-03" },
+  { name: "Blanc Creatives", url: "https://blanccreatives.com/", niche: "Kitchen tools", location: "Charlottesville, Virginia", why: "Kitchen tools forged by hand in small batches, begun as a one-man shop in 2012.", verified: "2026-12-03" },
+
+  // Pens and stationery
+  { name: "Vanness Pens", url: "https://vanness1938.com/", niche: "Pens and stationery", location: "Fort Smith, Arkansas", why: "A third-generation family pen shop; the founder opened his first store in Little Rock around 1938.", verified: "2026-12-03" },
+  { name: "Yoseka Stationery", url: "https://yosekastationery.com/", niche: "Pens and stationery", location: "Brooklyn, New York", why: "Grew out of pop-ups in 2017; the Greenpoint shop still keeps its pen tester table in the middle.", verified: "2026-12-03" },
+  { name: "Present & Correct", url: "https://www.presentandcorrect.com/", niche: "Pens and stationery", location: "London, United Kingdom", why: "A Bloomsbury shop of desk and school-days curios, online since 2009, and it covers US tariffs for you.", verified: "2026-12-03" },
+  { name: "Baum-kuchen", url: "https://www.baum-kuchen.net/", niche: "Pens and stationery", location: "Los Angeles, California", why: "Japanese planners and paper goods, plus notebooks it designs with Stalogy.", verified: "2026-12-03" },
+
+  // Bags and leather
+  { name: "TOM BIHN", url: "https://www.tombihn.com/", niche: "Bags and leather", location: "Seattle, Washington", why: "Designing and making bags since 1972, sewn in its own small Seattle factory.", verified: "2026-12-03" },
+  { name: "Frost River", url: "https://frostriver.com/", niche: "Bags and leather", location: "Duluth, Minnesota", why: "Packs and softgoods made by hand for canoe country, from a workshop on Duluth’s Superior Street.", verified: "2026-12-03" },
+  { name: "Galen Leather", url: "https://www.galenleather.com/", niche: "Bags and leather", location: "Istanbul, Turkey", why: "A family workshop hand-making leather notebook covers and travel goods.", verified: "2026-12-03" },
+  { name: "WaterField Designs", url: "https://www.sfbags.com/", niche: "Bags and leather", location: "San Francisco, California", why: "Gary Waterfield’s bag company since 1998, everything sewn in small batches in its SF workshop.", verified: "2026-12-03" },
+
+  // Workwear and denim
+  { name: "Self Edge", url: "https://www.selfedge.com/", niche: "Workwear and denim", location: "San Francisco, California", why: "Raw denim and menswear since 2006, chosen on trips to the mills and factories that make it.", verified: "2026-12-03" },
+  { name: "Railcar Fine Goods", url: "https://railcarfinegoods.com/", niche: "Workwear and denim", location: "El Monte, California", why: "Denim since 2010; its Railcar Black line is sewn only on 1930s commercial sewing machines.", verified: "2026-12-03" },
+  { name: "Hamilton Shirts", url: "https://hamiltonshirts.com/", niche: "Workwear and denim", location: "Houston, Texas", why: "America’s longest-standing bespoke shirtmaker, cutting patterns by hand since 1883.", verified: "2026-12-03" },
+  { name: "Dehen 1920", url: "https://dehen1920.com/", niche: "Workwear and denim", location: "Portland, Oregon", why: "A family knitting mill making varsity sweaters in Portland since 1920.", verified: "2026-12-03" },
+  { name: "Rogue Territory", url: "https://www.rogueterritory.com/", niche: "Workwear and denim", location: "Los Angeles, California", why: "Started in 2008 as a bespoke denim workshop inside an LA denim bar.", verified: "2026-12-03" },
+
+  // Home textiles
+  { name: "Faribault Mill", url: "https://www.faribaultmill.com/", niche: "Home textiles", location: "Faribault, Minnesota", why: "Wool blankets from one of the last fully vertical mills in the country, on the Cannon River since 1865.", verified: "2026-12-03" },
+  { name: "Swans Island Company", url: "https://swansislandcompany.com/", niche: "Home textiles", location: "Northport, Maine", why: "Handwoven blankets since 1992, every yarn still dyed by hand in its Maine studio.", verified: "2026-12-03" },
+  { name: "Rough Linen", url: "https://www.roughlinen.com/", niche: "Home textiles", location: "Marin County, California", why: "Heavyweight linen bedding, begun in 2009 after a hand-loomed pillowslip turned up in a family cottage.", verified: "2026-12-03" },
+  { name: "Linoto", url: "https://www.linoto.com/", niche: "Home textiles", location: "Westchester County, New York", why: "Linen bedding in bold colors, cut and sewn at its own workshop in New York.", verified: "2026-12-03" },
+  { name: "Harrisville Designs", url: "https://harrisville.com/", niche: "Home textiles", location: "Harrisville, New Hampshire", why: "Wool yarn and weaving looms from a mill village where yarn has been spun since 1794.", verified: "2026-12-03" },
+
+  // Outdoor gear
+  { name: "Tarptent", url: "https://www.tarptent.com/", niche: "Outdoor gear", location: "Nevada City, California", why: "Henry Shires sewed the first Tarptent in 1999; the ultralight shelters still ship from Nevada City.", verified: "2026-12-03" },
+  { name: "Enlightened Equipment", url: "https://enlightenedequipment.com/", niche: "Outdoor gear", location: "Winona, Minnesota", why: "Ultralight down quilts, begun in founder Tim Marshall’s basement in 2007.", verified: "2026-12-03" },
+  { name: "Feathered Friends", url: "https://featheredfriends.com/", niche: "Outdoor gear", location: "Seattle, Washington", why: "A family firm making down sleeping bags, apparel and bedding in Seattle since 1972.", verified: "2026-12-03" },
+  { name: "Mountain Laurel Designs", url: "https://mountainlaureldesigns.com/", niche: "Outdoor gear", location: "Roanoke, Virginia", why: "Ron Bell’s ultralight shelters and packs since 2002; the first tarps sold on eBay.", verified: "2026-12-03" },
+  { name: "Six Moon Designs", url: "https://www.sixmoondesigns.com/", niche: "Outdoor gear", location: "Beaverton, Oregon", why: "Founded by a long-distance hiker; its first product, the Europa tent, came out in 2002.", verified: "2026-12-03" },
+  { name: "Ripstop by the Roll", url: "https://ripstopbytheroll.com/", niche: "Outdoor gear", location: "Durham, North Carolina", why: "Technical fabric for making your own gear, started by DIYers who couldn’t find what they wanted.", verified: "2026-12-03" },
+
+  // Games and hobbies
+  { name: "Noble Knight Games", url: "https://www.nobleknight.com/", niche: "Games and hobbies", location: "Fitchburg, Wisconsin", why: "Buys, sells and trades tabletop games since 1997; its want list emails you when a game turns up.", verified: "2026-12-03" },
+  { name: "Liberty Puzzles", url: "https://libertypuzzles.com/", niche: "Games and hobbies", location: "Boulder, Colorado", why: "Wooden jigsaws since 2005, inspired by a family’s stash of post-Depression puzzles.", verified: "2026-12-03" },
+  { name: "Q-Workshop", url: "https://q-workshop.com/", niche: "Games and hobbies", location: "Poznań, Poland", why: "Dice designed and made in Poland for more than twenty years, with a lifetime guarantee.", verified: "2026-12-03" },
+  { name: "Meeple Source", url: "https://meeplesource.com/", niche: "Games and hobbies", location: "Palm Bay, Florida", why: "Character meeples and premium resource bits to upgrade the board games you already own.", verified: "2026-12-03" },
+  { name: "Micro-Mark", url: "https://micromark.com/", niche: "Games and hobbies", location: "Berkeley Heights, New Jersey", why: "Small tools for modelers and makers, family-owned since 1928.", verified: "2026-12-03" },
+  { name: "Into the Wind", url: "https://intothewind.com/", niche: "Games and hobbies", location: "Boulder, Colorado", why: "A kite shop on Boulder’s Pearl Street, founded by two architects in 1980.", verified: "2026-12-03" },
+
+  // Audio gear
+  { name: "Bottlehead", url: "https://bottlehead.com/", niche: "Audio gear", location: "Moving from Washington to St. Louis", why: "Tube amplifier kits you build yourself, sorted into levels from a first project up.", verified: "2026-12-03" },
+  { name: "Madisound Speaker Components", url: "https://www.madisoundspeakerstore.com/", niche: "Audio gear", location: "Middleton, Wisconsin", why: "Loudspeaker drivers and parts for people who build their own, since 1972.", verified: "2026-12-03" },
+  { name: "Moon Audio", url: "https://www.moon-audio.com/", niche: "Audio gear", location: "Cary, North Carolina", why: "Handcrafts its own headphone and audio cables, which it calls “our obsession.”", verified: "2026-12-03" },
+  { name: "Parts Connexion", url: "https://partsconnexion.com/", niche: "Audio gear", location: "Burlington, Ontario, Canada", why: "Capacitors, resistors and parts for people who build their own audio gear, since 2002.", verified: "2026-12-03" },
+
+  // Plants and seeds
+  { name: "Plant Delights Nursery", url: "https://www.plantdelights.com/", niche: "Plants and seeds", location: "Raleigh, North Carolina", why: "Rare perennials from a family nursery that has introduced 1,440 plants since 1986.", verified: "2026-12-03" },
+  { name: "Annie’s Annuals & Perennials", url: "https://www.anniesannuals.com/", niche: "Plants and seeds", location: "Richmond, California", why: "Rare and heirloom plants from a backyard hobby Annie Hayes started in 1977.", verified: "2026-12-03" },
+  { name: "Logee’s", url: "https://www.logees.com/", niche: "Plants and seeds", location: "Danielson, Connecticut", why: "Family-grown since 1892; its Ponderosa lemon tree has been in the ground since 1900.", verified: "2026-12-03" },
+  { name: "Truelove Seeds", url: "https://trueloveseeds.com/", niche: "Plants and seeds", location: "Philadelphia, Pennsylvania", why: "Culturally important seeds grown by more than fifty small urban and rural farms.", verified: "2026-12-03" },
+  { name: "Strictly Medicinal Seeds", url: "https://strictlymedicinalseeds.com/", niche: "Plants and seeds", location: "Southern Oregon", why: "A family-run seed house for medicinal herbs, with plants, books and tincture presses too.", verified: "2026-12-03" },
+
+  // Oddities
+  { name: "Paxton Gate", url: "https://paxtongate.com/", niche: "Oddities", location: "San Francisco, California", why: "Taxidermy, rare insects and odd natural treasures on Valencia Street since 1992.", verified: "2026-12-03" },
+  { name: "The Evolution Store", url: "https://theevolutionstore.com/", niche: "Oddities", location: "New York, New York", why: "Opened on Spring Street in 1993 with five boxes from the founder’s own collection.", verified: "2026-12-03" },
+  { name: "Skulls Unlimited", url: "https://www.skullsunlimited.com/", niche: "Oddities", location: "Oklahoma City, Oklahoma", why: "Real and replica skulls, a business begun in 1986 with a one-page price list.", verified: "2026-12-03" },
+  { name: "Bone Clones", url: "https://boneclones.com/", niche: "Oddities", location: "California", why: "Cast replicas of skulls and skeletons, made in the USA since 1993.", verified: "2026-12-03" },
+];
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Niche shop roller</title>
+<meta name="description" content="Roll two reels and land on a small, excellent online shop worth knowing, checked by hand.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Sofia+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#roller">Skip to the roller</a>
+
+<header class="bar">
+  <div class="container bar__in">
+    <a class="wordmark" href="#roller">Niche shop roller</a>
+    <a class="bar__link" href="#browse">Browse all <span data-count="shops">59</span> shops</a>
+  </div>
+</header>
+
+<main>
+  <section class="machine" id="roller" aria-labelledby="roller-title">
+    <div class="container machine__grid">
+      <div class="machine__head">
+        <h1 id="roller-title">Roll for a shop worth knowing</h1>
+        <p class="lead">Small shops with a deep focus, each one checked by hand.</p>
+      </div>
+
+      <div class="machine__left">
+        <div class="reel reel--niche" data-reel="niche">
+          <div class="reel__window" aria-hidden="true"><ol class="reel__strip"><li><span data-count="niches">12</span>&nbsp;niches</li></ol></div>
+          <button class="lock" type="button" aria-pressed="false" disabled data-lock>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path class="lock__shut" d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/><path class="lock__open" d="M8.5 10.5V6.5a3.5 3.5 0 0 1 7 0"/></svg>
+            <span>Lock niche</span>
+          </button>
+        </div>
+
+        <div class="machine__go">
+          <button class="btn btn--primary" type="button" data-roll>Roll</button>
+          <p class="machine__meta" data-js-only><span data-progress>59 shops in the deck</span><span class="kbd-hint">Space or Enter rolls</span></p>
+          <noscript><p class="machine__meta">Rolling needs JavaScript. Every shop is listed below.</p></noscript>
+        </div>
+      </div>
+
+      <article class="reel reel--shop" data-reel="shop" data-ticket aria-label="The shop you rolled">
+        <div class="reel__window" aria-hidden="true"><ol class="reel__strip"><li><span data-count="shops">59</span>&nbsp;shops</li></ol></div>
+        <p class="ticket__empty" data-ticket-empty data-js-only>Nothing rolled yet. Press Roll and two reels spin: a niche, then a shop inside it.</p>
+        <div class="ticket__result" data-ticket-result hidden>
+          <h2 class="visually-hidden" data-field="name"></h2>
+          <p class="ticket__why" data-field="why"></p>
+          <dl class="ticket__facts">
+            <div><dt>Niche</dt><dd data-field="niche"></dd></div>
+            <div><dt>Based in</dt><dd data-field="location"></dd></div>
+            <div><dt>Checked</dt><dd><time data-field="verified"></time></dd></div>
+          </dl>
+          <div class="ticket__actions">
+            <a class="btn btn--visit" data-field="url" href="#" target="_blank" rel="noopener noreferrer">Visit shop<span class="visually-hidden"> (opens in a new tab)</span></a>
+            <button class="btn btn--star" type="button" aria-pressed="false" data-star="">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg>
+              <span>Star</span>
+            </button>
+            <span class="ticket__host" data-field="host"></span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="desk" aria-label="Your rolls">
+    <div class="container desk__grid">
+      <section class="log__part" aria-labelledby="recent-title">
+        <h2 id="recent-title">Recent rolls</h2>
+        <ol class="mini" data-recent></ol>
+        <p class="mini__empty" data-recent-empty>Your last ten rolls collect here.</p>
+      </section>
+      <section class="log__part" aria-labelledby="stars-title">
+        <h2 id="stars-title">Starred</h2>
+        <ul class="mini" data-stars></ul>
+        <p class="mini__empty" data-stars-empty>Star a shop to keep it here. Stars stay in this browser.</p>
+      </section>
+    </div>
+  </section>
+
+  <section class="browse" id="browse" aria-labelledby="browse-title">
+    <div class="container">
+      <div class="browse__head">
+        <h2 id="browse-title">Every shop, by niche</h2>
+        <p class="lead"><span data-count="shops">59</span> shops in <span data-count="niches">12</span> niches.<span data-js-only> Roll inside any one of them, or just pick.</span></p>
+      </div>
+      <div class="browse__cols" data-browse>
+<!-- browse:start (a copy of the list for when scripts are off; the script rebuilds it from SHOPS) -->
+        <section class="group">
+          <div class="group__head"><h3>Coffee and tea</h3></div>
+          <ul class="group__list">
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://hydrangea.coffee/" target="_blank" rel="noopener noreferrer">Hydrangea Coffee Roasters<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Berkeley, California</p><p class="entry__why">Takes orders all week, roasts them on the weekend and ships them the following Monday.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://drinkpassenger.com/" target="_blank" rel="noopener noreferrer">Passenger Coffee<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Lancaster, Pennsylvania</p><p class="entry__why">Started in 2014 pouring coffee from a converted Airstream, and keeps all of its green coffee in a freezer.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.seycoffee.com/" target="_blank" rel="noopener noreferrer">SEY Coffee<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Brooklyn, New York</p><p class="entry__why">A micro roastery that buys the coffees it finds inspiring, “no matter how high the cost or how small the lot.”</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://songtea.com/" target="_blank" rel="noopener noreferrer">Song Tea &amp; Ceramics<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">San Francisco, California</p><p class="entry__why">Founded by Peter Luong in 2013: thirty-odd loose-leaf teas beside ceramics from China, Taiwan and the US.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://what-cha.com/" target="_blank" rel="noopener noreferrer">What-Cha<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">United Kingdom</p><p class="entry__why">Alistair and his dad buy direct from small tea farms in regions too little-known to get much attention.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://yunnansourcing.com/" target="_blank" rel="noopener noreferrer">Yunnan Sourcing<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Kunming, China</p><p class="entry__why">Pu-erh and other Yunnan teas sent straight from Kunming, with its own small-parcel service to the US.</p></li>
+          </ul>
+        </section>
+        <section class="group">
+          <div class="group__head"><h3>Pantry and hot sauce</h3></div>
+          <ul class="group__list">
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://bourbonbarrelfoods.com/" target="_blank" rel="noopener noreferrer">Bourbon Barrel Foods<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Louisville, Kentucky</p><p class="entry__why">Began with soy sauce brewed in a basement; smokes sea salt and spices over bourbon barrel staves.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://foodsofnations.com/" target="_blank" rel="noopener noreferrer">Kalustyan’s<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">New York, New York</p><p class="entry__why">The Lexington Avenue spice shop an Armenian immigrant opened in 1944, stocked with hard-to-find ingredients.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://masienda.com/" target="_blank" rel="noopener noreferrer">Masienda<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Los Angeles, California</p><p class="entry__why">A masa specialist since 2014, collectively owned by the team that runs it.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.sfoglini.com/" target="_blank" rel="noopener noreferrer">Sfoglini<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Coxsackie, New York</p><p class="entry__why">Began in 2012 in a 700-square-foot Brooklyn “pasta laboratory,” using organic semolina and New York grains.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.torchbearersauces.com/" target="_blank" rel="noopener noreferrer">TorchBearer Sauces<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Pennsylvania</p><p class="entry__why">A family hot sauce maker, twenty years on from friends swapping homemade sauces.</p></li>
+          </ul>
+        </section>
+        <section class="group">
+          <div class="group__head"><h3>Kitchen tools</h3></div>
+          <ul class="group__list">
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://bernalcutlery.com/" target="_blank" rel="noopener noreferrer">Bernal Cutlery<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">San Francisco, California</p><p class="entry__why">Started in 2005 as a sharpening service in the back utility room of a Bernal Heights apartment.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://blanccreatives.com/" target="_blank" rel="noopener noreferrer">Blanc Creatives<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Charlottesville, Virginia</p><p class="entry__why">Kitchen tools forged by hand in small batches, begun as a one-man shop in 2012.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.japaneseknifeimports.com/" target="_blank" rel="noopener noreferrer">Japanese Knife Imports<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Beverly Hills, California</p><p class="entry__why">“A small group of passionate knife dorks” importing knives from small makers in Japan.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.korin.com/" target="_blank" rel="noopener noreferrer">Korin<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">New York, New York</p><p class="entry__why">Japanese chef knives and tableware from a Tribeca shop that has been at it since 1982.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://wokshop.com/" target="_blank" rel="noopener noreferrer">The Wok Shop<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">San Francisco, California</p><p class="entry__why">Tane Chan’s family shop in Chinatown, selling woks and hard-to-find Asian cooking tools for decades.</p></li>
+          </ul>
+        </section>
+        <section class="group">
+          <div class="group__head"><h3>Pens and stationery</h3></div>
+          <ul class="group__list">
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.baum-kuchen.net/" target="_blank" rel="noopener noreferrer">Baum-kuchen<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Los Angeles, California</p><p class="entry__why">Japanese planners and paper goods, plus notebooks it designs with Stalogy.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.presentandcorrect.com/" target="_blank" rel="noopener noreferrer">Present &amp; Correct<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">London, United Kingdom</p><p class="entry__why">A Bloomsbury shop of desk and school-days curios, online since 2009, and it covers US tariffs for you.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://vanness1938.com/" target="_blank" rel="noopener noreferrer">Vanness Pens<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Fort Smith, Arkansas</p><p class="entry__why">A third-generation family pen shop; the founder opened his first store in Little Rock around 1938.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://yosekastationery.com/" target="_blank" rel="noopener noreferrer">Yoseka Stationery<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Brooklyn, New York</p><p class="entry__why">Grew out of pop-ups in 2017; the Greenpoint shop still keeps its pen tester table in the middle.</p></li>
+          </ul>
+        </section>
+        <section class="group">
+          <div class="group__head"><h3>Bags and leather</h3></div>
+          <ul class="group__list">
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://frostriver.com/" target="_blank" rel="noopener noreferrer">Frost River<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Duluth, Minnesota</p><p class="entry__why">Packs and softgoods made by hand for canoe country, from a workshop on Duluth’s Superior Street.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.galenleather.com/" target="_blank" rel="noopener noreferrer">Galen Leather<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Istanbul, Turkey</p><p class="entry__why">A family workshop hand-making leather notebook covers and travel goods.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.tombihn.com/" target="_blank" rel="noopener noreferrer">TOM BIHN<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Seattle, Washington</p><p class="entry__why">Designing and making bags since 1972, sewn in its own small Seattle factory.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.sfbags.com/" target="_blank" rel="noopener noreferrer">WaterField Designs<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">San Francisco, California</p><p class="entry__why">Gary Waterfield’s bag company since 1998, everything sewn in small batches in its SF workshop.</p></li>
+          </ul>
+        </section>
+        <section class="group">
+          <div class="group__head"><h3>Workwear and denim</h3></div>
+          <ul class="group__list">
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://dehen1920.com/" target="_blank" rel="noopener noreferrer">Dehen 1920<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Portland, Oregon</p><p class="entry__why">A family knitting mill making varsity sweaters in Portland since 1920.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://hamiltonshirts.com/" target="_blank" rel="noopener noreferrer">Hamilton Shirts<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Houston, Texas</p><p class="entry__why">America’s longest-standing bespoke shirtmaker, cutting patterns by hand since 1883.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://railcarfinegoods.com/" target="_blank" rel="noopener noreferrer">Railcar Fine Goods<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">El Monte, California</p><p class="entry__why">Denim since 2010; its Railcar Black line is sewn only on 1930s commercial sewing machines.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.rogueterritory.com/" target="_blank" rel="noopener noreferrer">Rogue Territory<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Los Angeles, California</p><p class="entry__why">Started in 2008 as a bespoke denim workshop inside an LA denim bar.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.selfedge.com/" target="_blank" rel="noopener noreferrer">Self Edge<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">San Francisco, California</p><p class="entry__why">Raw denim and menswear since 2006, chosen on trips to the mills and factories that make it.</p></li>
+          </ul>
+        </section>
+        <section class="group">
+          <div class="group__head"><h3>Home textiles</h3></div>
+          <ul class="group__list">
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.faribaultmill.com/" target="_blank" rel="noopener noreferrer">Faribault Mill<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Faribault, Minnesota</p><p class="entry__why">Wool blankets from one of the last fully vertical mills in the country, on the Cannon River since 1865.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://harrisville.com/" target="_blank" rel="noopener noreferrer">Harrisville Designs<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Harrisville, New Hampshire</p><p class="entry__why">Wool yarn and weaving looms from a mill village where yarn has been spun since 1794.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.linoto.com/" target="_blank" rel="noopener noreferrer">Linoto<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Westchester County, New York</p><p class="entry__why">Linen bedding in bold colors, cut and sewn at its own workshop in New York.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.roughlinen.com/" target="_blank" rel="noopener noreferrer">Rough Linen<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Marin County, California</p><p class="entry__why">Heavyweight linen bedding, begun in 2009 after a hand-loomed pillowslip turned up in a family cottage.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://swansislandcompany.com/" target="_blank" rel="noopener noreferrer">Swans Island Company<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Northport, Maine</p><p class="entry__why">Handwoven blankets since 1992, every yarn still dyed by hand in its Maine studio.</p></li>
+          </ul>
+        </section>
+        <section class="group">
+          <div class="group__head"><h3>Outdoor gear</h3></div>
+          <ul class="group__list">
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://enlightenedequipment.com/" target="_blank" rel="noopener noreferrer">Enlightened Equipment<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Winona, Minnesota</p><p class="entry__why">Ultralight down quilts, begun in founder Tim Marshall’s basement in 2007.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://featheredfriends.com/" target="_blank" rel="noopener noreferrer">Feathered Friends<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Seattle, Washington</p><p class="entry__why">A family firm making down sleeping bags, apparel and bedding in Seattle since 1972.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://mountainlaureldesigns.com/" target="_blank" rel="noopener noreferrer">Mountain Laurel Designs<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Roanoke, Virginia</p><p class="entry__why">Ron Bell’s ultralight shelters and packs since 2002; the first tarps sold on eBay.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://ripstopbytheroll.com/" target="_blank" rel="noopener noreferrer">Ripstop by the Roll<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Durham, North Carolina</p><p class="entry__why">Technical fabric for making your own gear, started by DIYers who couldn’t find what they wanted.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.sixmoondesigns.com/" target="_blank" rel="noopener noreferrer">Six Moon Designs<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Beaverton, Oregon</p><p class="entry__why">Founded by a long-distance hiker; its first product, the Europa tent, came out in 2002.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.tarptent.com/" target="_blank" rel="noopener noreferrer">Tarptent<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Nevada City, California</p><p class="entry__why">Henry Shires sewed the first Tarptent in 1999; the ultralight shelters still ship from Nevada City.</p></li>
+          </ul>
+        </section>
+        <section class="group">
+          <div class="group__head"><h3>Games and hobbies</h3></div>
+          <ul class="group__list">
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://intothewind.com/" target="_blank" rel="noopener noreferrer">Into the Wind<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Boulder, Colorado</p><p class="entry__why">A kite shop on Boulder’s Pearl Street, founded by two architects in 1980.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://libertypuzzles.com/" target="_blank" rel="noopener noreferrer">Liberty Puzzles<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Boulder, Colorado</p><p class="entry__why">Wooden jigsaws since 2005, inspired by a family’s stash of post-Depression puzzles.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://meeplesource.com/" target="_blank" rel="noopener noreferrer">Meeple Source<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Palm Bay, Florida</p><p class="entry__why">Character meeples and premium resource bits to upgrade the board games you already own.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://micromark.com/" target="_blank" rel="noopener noreferrer">Micro-Mark<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Berkeley Heights, New Jersey</p><p class="entry__why">Small tools for modelers and makers, family-owned since 1928.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.nobleknight.com/" target="_blank" rel="noopener noreferrer">Noble Knight Games<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Fitchburg, Wisconsin</p><p class="entry__why">Buys, sells and trades tabletop games since 1997; its want list emails you when a game turns up.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://q-workshop.com/" target="_blank" rel="noopener noreferrer">Q-Workshop<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Poznań, Poland</p><p class="entry__why">Dice designed and made in Poland for more than twenty years, with a lifetime guarantee.</p></li>
+          </ul>
+        </section>
+        <section class="group">
+          <div class="group__head"><h3>Audio gear</h3></div>
+          <ul class="group__list">
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://bottlehead.com/" target="_blank" rel="noopener noreferrer">Bottlehead<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Moving from Washington to St. Louis</p><p class="entry__why">Tube amplifier kits you build yourself, sorted into levels from a first project up.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.madisoundspeakerstore.com/" target="_blank" rel="noopener noreferrer">Madisound Speaker Components<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Middleton, Wisconsin</p><p class="entry__why">Loudspeaker drivers and parts for people who build their own, since 1972.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.moon-audio.com/" target="_blank" rel="noopener noreferrer">Moon Audio<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Cary, North Carolina</p><p class="entry__why">Handcrafts its own headphone and audio cables, which it calls “our obsession.”</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://partsconnexion.com/" target="_blank" rel="noopener noreferrer">Parts Connexion<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Burlington, Ontario, Canada</p><p class="entry__why">Capacitors, resistors and parts for people who build their own audio gear, since 2002.</p></li>
+          </ul>
+        </section>
+        <section class="group">
+          <div class="group__head"><h3>Plants and seeds</h3></div>
+          <ul class="group__list">
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.anniesannuals.com/" target="_blank" rel="noopener noreferrer">Annie’s Annuals &amp; Perennials<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Richmond, California</p><p class="entry__why">Rare and heirloom plants from a backyard hobby Annie Hayes started in 1977.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.logees.com/" target="_blank" rel="noopener noreferrer">Logee’s<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Danielson, Connecticut</p><p class="entry__why">Family-grown since 1892; its Ponderosa lemon tree has been in the ground since 1900.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.plantdelights.com/" target="_blank" rel="noopener noreferrer">Plant Delights Nursery<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Raleigh, North Carolina</p><p class="entry__why">Rare perennials from a family nursery that has introduced 1,440 plants since 1986.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://strictlymedicinalseeds.com/" target="_blank" rel="noopener noreferrer">Strictly Medicinal Seeds<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Southern Oregon</p><p class="entry__why">A family-run seed house for medicinal herbs, with plants, books and tincture presses too.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://trueloveseeds.com/" target="_blank" rel="noopener noreferrer">Truelove Seeds<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Philadelphia, Pennsylvania</p><p class="entry__why">Culturally important seeds grown by more than fifty small urban and rural farms.</p></li>
+          </ul>
+        </section>
+        <section class="group">
+          <div class="group__head"><h3>Oddities</h3></div>
+          <ul class="group__list">
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://boneclones.com/" target="_blank" rel="noopener noreferrer">Bone Clones<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">California</p><p class="entry__why">Cast replicas of skulls and skeletons, made in the USA since 1993.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://paxtongate.com/" target="_blank" rel="noopener noreferrer">Paxton Gate<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">San Francisco, California</p><p class="entry__why">Taxidermy, rare insects and odd natural treasures on Valencia Street since 1992.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://www.skullsunlimited.com/" target="_blank" rel="noopener noreferrer">Skulls Unlimited<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">Oklahoma City, Oklahoma</p><p class="entry__why">Real and replica skulls, a business begun in 1986 with a one-page price list.</p></li>
+          <li class="entry"><div class="entry__top"><a class="entry__name" href="https://theevolutionstore.com/" target="_blank" rel="noopener noreferrer">The Evolution Store<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="entry__loc">New York, New York</p><p class="entry__why">Opened on Spring Street in 1993 with five boxes from the founder’s own collection.</p></li>
+          </ul>
+        </section>
+<!-- browse:end -->
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="container foot__in">
+    <p>Each shop was checked by hand on 3 December 2026: the site loaded, it sells online, and it ships to US addresses. Shops change, so look before you buy big.</p>
+    <p>Add your own in the <code>SHOPS</code> list at the top of <code>index.html</code>.</p>
+  </div>
+</footer>
+
+<p class="visually-hidden" role="status" aria-live="polite" data-announce></p>
+
+<script>
+(() => {
+  const STORE = { deck: 'nsr.deck.v1', recent: 'nsr.recent.v1', stars: 'nsr.stars.v1', lock: 'nsr.lock.v1' };
+  const store = {
+    get(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; } },
+    set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} },
+  };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+  const shops = SHOPS.filter((s) => s && s.name && s.url && s.niche);
+  const byUrl = new Map(shops.map((s) => [s.url, s]));
+  const niches = [...new Set(shops.map((s) => s.niche))];
+  const inNiche = (n) => shops.filter((s) => s.niche === n);
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
+  const day = (d) => { const t = new Date(d + 'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }); };
+
+  // The deck: every shop once before any shop twice. `seen` is this round's draws.
+  let { deck, seen } = store.get(STORE.deck, { deck: [], seen: [] });
+  deck = (deck || []).filter((u) => byUrl.has(u));
+  seen = (seen || []).filter((u) => byUrl.has(u) && !deck.includes(u));
+  shops.forEach((s) => { if (!deck.includes(s.url) && !seen.includes(s.url)) deck.splice(Math.floor(Math.random() * (deck.length + 1)), 0, s.url); });
+  let recent = store.get(STORE.recent, []).filter((u) => byUrl.has(u)).slice(0, 10);
+  let stars = store.get(STORE.stars, []).filter((u) => byUrl.has(u));
+  let locked = store.get(STORE.lock, null);
+  if (locked && !niches.includes(locked)) locked = null;
+  let current = recent[0] ? byUrl.get(recent[0]) : null;
+  let rolling = false;
+  const saveDeck = () => store.set(STORE.deck, { deck, seen });
+
+  function draw() {
+    const last = current && current.url;
+    if (locked) {
+      let i = deck.findIndex((u) => byUrl.get(u).niche === locked);
+      if (i < 0) {
+        const back = inNiche(locked).map((s) => s.url);
+        seen = seen.filter((u) => !back.includes(u));
+        shuffle(back);
+        if (back.length > 1 && back[0] === last) back.push(back.shift());
+        deck.push(...back);
+        i = deck.findIndex((u) => byUrl.get(u).niche === locked);
+      }
+      const [u] = deck.splice(i, 1); seen.push(u); saveDeck(); return byUrl.get(u);
+    }
+    if (!deck.length) {
+      deck = shuffle(shops.map((s) => s.url)); seen = [];
+      if (deck.length > 1 && deck[0] === last) deck.push(deck.shift());
+    }
+    const u = deck.shift(); seen.push(u); saveDeck(); return byUrl.get(u);
+  }
+
+  // Reels
+  const reels = { niche: $('[data-reel="niche"]'), shop: $('[data-reel="shop"]') };
+  const item = (text) => { const li = document.createElement('li'); li.textContent = text; return li; };
+  function setReel(reel, text) { $('.reel__strip', reel).replaceChildren(item(text)); }
+  function spin(reel, fillers, target, duration) {
+    const strip = $('.reel__strip', reel);
+    if (reduce.matches) { strip.replaceChildren(item(target)); return Promise.resolve(); }
+    const from = strip.lastElementChild ? strip.lastElementChild.textContent : '';
+    // the strip: what showed last, the blur of fillers, the target, and one more so the overshoot has something to show
+    strip.replaceChildren(...[from, ...fillers, target, fillers[0] || from].map(item));
+    const row = strip.firstElementChild.offsetHeight || 1;
+    const end = -(fillers.length + 1) * row;
+    const anim = strip.animate([
+      { transform: 'translateY(0)', easing: 'cubic-bezier(0.2, 0.55, 0.25, 1)' },
+      { transform: `translateY(${end - Math.min(18, row * 0.16)}px)`, offset: 0.86, easing: 'cubic-bezier(0.34, 1.5, 0.64, 1)' },
+      { transform: `translateY(${end}px)` },
+    ], { duration, fill: 'forwards' });
+    return anim.finished.then(() => {
+      strip.replaceChildren(item(target)); anim.cancel();
+      reel.classList.remove('is-landed'); void reel.offsetWidth; reel.classList.add('is-landed');
+    });
+  }
+  function fillers(pool, avoid, n) {
+    const out = []; let prev = avoid;
+    for (let i = 0; i < n; i++) { let t = pick(pool); if (pool.length > 1) while (t === prev) t = pick(pool); out.push(t); prev = t; }
+    return out;
+  }
+
+  async function roll() {
+    if (rolling || !shops.length) return;
+    rolling = true;
+    const btn = $('[data-roll]'); btn.setAttribute('aria-busy', 'true');
+    reels.shop.classList.add('is-rolling');
+    const shop = draw();
+    const nichePool = niches.length > 1 ? niches : [shop.niche, shop.niche];
+    const shopPool = (locked ? inNiche(locked) : shops).map((s) => s.name);
+    const spins = [spin(reels.shop, fillers(shopPool, shop.name, locked ? 14 : 22), shop.name, locked ? 1250 : 1700)];
+    if (!locked) spins.push(spin(reels.niche, fillers(nichePool, shop.niche, 12), shop.niche, 950));
+    await Promise.all(spins);
+    current = shop;
+    recent = [shop.url, ...recent.filter((u) => u !== shop.url)].slice(0, 10);
+    store.set(STORE.recent, recent);
+    renderTicket(); renderRecent(); renderProgress(); renderLock();
+    reels.shop.classList.remove('is-rolling');
+    $('[data-announce]').textContent = `Landed on ${shop.name}, ${shop.niche}, ${shop.location}.`;
+    btn.removeAttribute('aria-busy');
+    rolling = false;
+  }
+
+  // Ticket, lists, browse
+  function fill(root, shop) {
+    $$('[data-field]', root).forEach((el) => {
+      const f = el.dataset.field;
+      if (f === 'url') el.href = shop.url;
+      else if (f === 'host') el.textContent = host(shop.url);
+      else if (f === 'verified') { el.textContent = day(shop.verified); el.dateTime = shop.verified; }
+      else el.textContent = shop[f] || '';
+    });
+  }
+  function renderTicket() {
+    const has = !!current;
+    $('[data-ticket-empty]').hidden = has;
+    $('[data-ticket-result]').hidden = !has;
+    if (!has) return;
+    fill($('[data-ticket]'), current);
+    $('[data-ticket] [data-star]').dataset.star = current.url;
+    syncStars();
+  }
+  const starIcon = () => {
+    const t = document.createElement('template');
+    t.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg>';
+    return t.content.firstChild;
+  };
+  function starButton(shop) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'star-icon'; b.dataset.star = shop.url;
+    b.setAttribute('aria-label', `Star ${shop.name}`); b.setAttribute('aria-pressed', 'false');
+    b.append(starIcon());
+    return b;
+  }
+  function shopLink(shop, cls) {
+    const a = document.createElement('a');
+    a.className = cls; a.href = shop.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.textContent = shop.name;
+    const hint = document.createElement('span'); hint.className = 'visually-hidden'; hint.textContent = ' (opens in a new tab)';
+    a.append(hint);
+    return a;
+  }
+  function miniRow(shop) {
+    const li = document.createElement('li'); li.className = 'mini__row';
+    const text = document.createElement('div'); text.className = 'mini__text';
+    const meta = document.createElement('span'); meta.className = 'mini__meta'; meta.textContent = shop.niche;
+    text.append(shopLink(shop, 'mini__name'), meta);
+    li.append(text, starButton(shop));
+    return li;
+  }
+  function renderRecent() {
+    $('[data-recent]').replaceChildren(...recent.map((u) => miniRow(byUrl.get(u))));
+    $('[data-recent-empty]').hidden = recent.length > 0;
+    syncStars();
+  }
+  function renderStars() {
+    $('[data-stars]').replaceChildren(...stars.map((u) => miniRow(byUrl.get(u))));
+    $('[data-stars-empty]').hidden = stars.length > 0;
+    syncStars();
+  }
+  function renderBrowse() {
+    const groups = niches.map((n) => {
+      const g = document.createElement('section'); g.className = 'group';
+      const head = document.createElement('div'); head.className = 'group__head';
+      const h = document.createElement('h3'); h.textContent = n;
+      const go = document.createElement('button'); go.type = 'button'; go.className = 'group__roll'; go.dataset.rollNiche = n;
+      go.textContent = 'Roll in this niche';
+      head.append(h, go);
+      const ul = document.createElement('ul'); ul.className = 'group__list';
+      inNiche(n).sort((a, b) => a.name.localeCompare(b.name)).forEach((s) => {
+        const li = document.createElement('li'); li.className = 'entry';
+        const top = document.createElement('div'); top.className = 'entry__top';
+        top.append(shopLink(s, 'entry__name'), starButton(s));
+        const loc = document.createElement('p'); loc.className = 'entry__loc'; loc.textContent = s.location;
+        const why = document.createElement('p'); why.className = 'entry__why'; why.textContent = s.why;
+        li.append(top, loc, why); ul.append(li);
+      });
+      g.append(head, ul);
+      return g;
+    });
+    $('[data-browse]').replaceChildren(...groups);
+  }
+  function syncStars() {
+    $$('[data-star]').forEach((b) => {
+      const on = stars.includes(b.dataset.star);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function renderProgress() {
+    const pool = locked ? inNiche(locked) : shops;
+    const left = pool.filter((s) => deck.includes(s.url)).length;
+    const n = pool.length;
+    const text = left === n ? `${n} shops in the deck`
+      : left === 0 ? `All ${n} seen. The next roll reshuffles.`
+      : `${n - left} of ${n} seen this round`;
+    $('[data-progress]').textContent = locked ? `${locked}: ${text.charAt(0).toLowerCase()}${text.slice(1)}` : text;
+  }
+  function renderLock() {
+    const b = $('[data-lock]');
+    const niche = locked || (current && current.niche);
+    b.disabled = !niche;
+    b.setAttribute('aria-pressed', String(!!locked));
+    b.setAttribute('aria-label', niche ? `Lock niche: ${niche}` : 'Lock niche');
+    reels.niche.classList.toggle('is-locked', !!locked);
+  }
+  function renderCounts() {
+    $$('[data-count="shops"]').forEach((el) => { el.textContent = shops.length; });
+    $$('[data-count="niches"]').forEach((el) => { el.textContent = niches.length; });
+  }
+
+  // Events
+  document.addEventListener('click', (e) => {
+    const star = e.target.closest('[data-star]');
+    if (star && star.dataset.star) {
+      const u = star.dataset.star;
+      stars = stars.includes(u) ? stars.filter((x) => x !== u) : [u, ...stars];
+      store.set(STORE.stars, stars);
+      renderStars();
+      return;
+    }
+    if (e.target.closest('[data-roll]')) { roll(); return; }
+    if (e.target.closest('[data-lock]')) {
+      if (rolling) return;
+      locked = locked ? null : (current && current.niche) || null;
+      store.set(STORE.lock, locked);
+      renderLock(); renderProgress();
+      return;
+    }
+    const go = e.target.closest('[data-roll-niche]');
+    if (go) {
+      if (rolling) return;
+      locked = go.dataset.rollNiche;
+      store.set(STORE.lock, locked);
+      setReel(reels.niche, locked);
+      renderLock(); renderProgress();
+      const smooth = !reduce.matches;
+      document.getElementById('roller').scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+      setTimeout(roll, smooth ? 450 : 0);
+    }
+  });
+  // a control the pointer just pressed keeps focus; Space and Enter go back to rolling there
+  let pressed = null;
+  document.addEventListener('pointerdown', (e) => { pressed = e.target.closest('a, button'); });
+  document.addEventListener('focusin', (e) => { if (e.target !== pressed) pressed = null; });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+    const t = e.target;
+    if (t.closest('input, select, textarea, [contenteditable]')) return;
+    if (t.closest('a, button, summary, [tabindex]') && t !== pressed) return;
+    e.preventDefault();
+    roll();
+  });
+
+  // First paint
+  renderCounts();
+  renderBrowse();
+  if (current) { setReel(reels.niche, locked || current.niche); setReel(reels.shop, current.name); }
+  else if (locked) setReel(reels.niche, locked);
+  renderTicket(); renderRecent(); renderStars(); renderProgress(); renderLock();
+})();
+</script>
+</body>
+</html>
