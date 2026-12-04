@@ -172,13 +172,17 @@ const SHOPS = [
 
   <section class="desk" aria-label="Your rolls">
     <div class="container desk__grid">
-      <section class="log__part" aria-labelledby="recent-title">
-        <h2 id="recent-title">Recent rolls</h2>
-        <ol class="mini" data-recent></ol>
-        <p class="mini__empty" data-recent-empty>Your last ten rolls collect here.</p>
+      <section class="log__part" aria-labelledby="history-title" data-region="history">
+        <h2 id="history-title" tabindex="-1">History</h2>
+        <div class="history" id="history-list" data-history></div>
+        <p class="mini__empty" data-history-empty>Every roll lands here with the day and time, marked when you visit the shop. It stays in this browser.</p>
+        <div class="history__tools" data-history-tools hidden>
+          <button class="chip" type="button" data-history-more aria-expanded="false" aria-controls="history-list">Show all</button>
+          <span class="history__clear" data-clear><button class="chip" type="button" data-history-clear>Clear history</button></span>
+        </div>
       </section>
-      <section class="log__part" aria-labelledby="stars-title">
-        <h2 id="stars-title">Starred</h2>
+      <section class="log__part" aria-labelledby="stars-title" data-region="stars">
+        <h2 id="stars-title" tabindex="-1">Starred</h2>
         <ul class="mini" data-stars></ul>
         <p class="mini__empty" data-stars-empty>Star a shop to keep it here. Stars stay in this browser.</p>
       </section>
@@ -329,7 +333,9 @@ const SHOPS = [
 
 <script>
 (() => {
-  const STORE = { deck: 'nsr.deck.v1', recent: 'nsr.recent.v1', stars: 'nsr.stars.v1', lock: 'nsr.lock.v1' };
+  const STORE = { deck: 'nsr.deck.v1', recent: 'nsr.recent.v1', history: 'nsr.history.v1', stars: 'nsr.stars.v1', lock: 'nsr.lock.v1' };
+  const HISTORY_MAX = 500;
+  const HISTORY_SHORT = 10;
   const store = {
     get(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; } },
     set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} },
@@ -352,11 +358,22 @@ const SHOPS = [
   deck = (deck || []).filter((u) => byUrl.has(u));
   seen = (seen || []).filter((u) => byUrl.has(u) && !deck.includes(u));
   shops.forEach((s) => { if (!deck.includes(s.url) && !seen.includes(s.url)) deck.splice(Math.floor(Math.random() * (deck.length + 1)), 0, s.url); });
-  let recent = store.get(STORE.recent, []).filter((u) => byUrl.has(u)).slice(0, 10);
+  // History: newest first, one entry per roll ({ u: url, t: time, r: rolled, v: visited }) or per visit from a list.
+  // The older last-ten list carries over without times, shown under "Earlier".
+  let history = store.get(STORE.history, null);
+  if (!Array.isArray(history)) {
+    history = store.get(STORE.recent, []).filter((u) => typeof u === 'string').map((u) => ({ u, t: null, r: 1 }));
+    store.set(STORE.history, history);
+  }
+  try { localStorage.removeItem(STORE.recent); } catch {}
+  history = history.filter((h) => h && typeof h.u === 'string').slice(0, HISTORY_MAX);
+  const shown = () => history.filter((h) => byUrl.has(h.u));
+  const saveHistory = () => { history = history.slice(0, HISTORY_MAX); store.set(STORE.history, history); };
+  let historyOpen = false;
   let stars = store.get(STORE.stars, []).filter((u) => byUrl.has(u));
   let locked = store.get(STORE.lock, null);
   if (locked && !niches.includes(locked)) locked = null;
-  let current = recent[0] ? byUrl.get(recent[0]) : null;
+  let current = byUrl.get((shown().find((h) => h.r) || {}).u) || null;
   let rolling = false;
   const saveDeck = () => store.set(STORE.deck, { deck, seen });
 
@@ -421,9 +438,9 @@ const SHOPS = [
     if (!locked) spins.push(spin(reels.niche, fillers(nichePool, shop.niche, 12), shop.niche, 950));
     await Promise.all(spins);
     current = shop;
-    recent = [shop.url, ...recent.filter((u) => u !== shop.url)].slice(0, 10);
-    store.set(STORE.recent, recent);
-    renderTicket(); renderRecent(); renderProgress(); renderLock();
+    history.unshift({ u: shop.url, t: Date.now(), r: 1 });
+    saveHistory();
+    renderTicket(); keepFocus(renderHistory); renderProgress(); renderLock();
     reels.shop.classList.remove('is-rolling');
     $('[data-announce]').textContent = `Landed on ${shop.name}, ${shop.niche}, ${shop.location}.`;
     btn.removeAttribute('aria-busy');
@@ -477,10 +494,82 @@ const SHOPS = [
     li.append(text, starButton(shop));
     return li;
   }
-  function renderRecent() {
-    $('[data-recent]').replaceChildren(...recent.map((u) => miniRow(byUrl.get(u))));
-    $('[data-recent-empty]').hidden = recent.length > 0;
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const clock = (t) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  function dayLabel(t) {
+    if (t == null) return 'Earlier';
+    const d = new Date(t), now = new Date();
+    const start = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const ago = Math.round((start(now) - start(d)) / 86400000);
+    if (ago === 0) return 'Today';
+    if (ago === 1) return 'Yesterday';
+    return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', ...(d.getFullYear() !== now.getFullYear() && { year: 'numeric' }) });
+  }
+  function historyRow(h) {
+    const shop = byUrl.get(h.u);
+    const li = el('li', 'mini__row');
+    const text = el('div', 'mini__text');
+    const meta = el('span', 'mini__meta');
+    if (h.t != null) { const tm = el('time', null, clock(h.t)); tm.dateTime = new Date(h.t).toISOString(); meta.append(tm); }
+    meta.append(el('span', null, h.r ? shop.niche : `${shop.niche}, opened from a list`));
+    text.append(shopLink(shop, 'mini__name'), meta);
+    const side = el('div', 'mini__side');
+    if (h.v) side.append(el('span', 'tag', 'Visited'));
+    side.append(starButton(shop));
+    li.append(text, side);
+    return li;
+  }
+  function renderHistory() {
+    const all = shown();
+    const groups = [];
+    (historyOpen ? all : all.slice(0, HISTORY_SHORT)).forEach((h) => {
+      const label = dayLabel(h.t);
+      let g = groups[groups.length - 1];
+      if (!g || g.label !== label) groups.push((g = { label, items: [] }));
+      g.items.push(h);
+    });
+    $('[data-history]').replaceChildren(...groups.map((g) => {
+      const day = el('div', 'history__day');
+      const list = el('ol', 'mini');
+      list.append(...g.items.map(historyRow));
+      day.append(el('h3', 'history__date', g.label), list);
+      return day;
+    }));
+    $('[data-history-empty]').hidden = all.length > 0;
+    $('[data-history-tools]').hidden = all.length === 0;
+    const more = $('[data-history-more]');
+    more.hidden = all.length <= HISTORY_SHORT;
+    more.textContent = historyOpen ? `Show the latest ${HISTORY_SHORT}` : `Show all ${all.length}`;
+    more.setAttribute('aria-expanded', String(historyOpen));
     syncStars();
+  }
+  function markVisit(u) {
+    const top = history[0];
+    if (top && top.u === u) { if (top.v) return; top.v = 1; }
+    else history.unshift({ u, t: Date.now(), v: 1 });
+    saveHistory();
+    // after the click has opened the tab, so the link is not swapped out from under it
+    setTimeout(() => keepFocus(renderHistory), 0);
+  }
+  // Re-rendering a list replaces its rows; put focus back on the same shop's link or star, or on the list's heading.
+  function keepFocus(render) {
+    const a = document.activeElement;
+    const region = a && a.closest && a.closest('[data-region]');
+    render();
+    if (!region || document.contains(a)) return;
+    const sel = a.dataset.star ? `[data-star="${CSS.escape(a.dataset.star)}"]` : a.getAttribute('href') ? `a[href="${CSS.escape(a.getAttribute('href'))}"]` : null;
+    const next = (sel && $(sel, region)) || $('h2', region);
+    if (next) next.focus({ preventScroll: true });
+  }
+  const clearBox = $('[data-clear]');
+  const clearButton = $('[data-history-clear]');
+  function askClear(on) {
+    if (!on) { clearBox.replaceChildren(clearButton); return; }
+    const yes = el('button', 'chip', 'Clear'); yes.type = 'button'; yes.dataset.historyClearYes = '';
+    const no = el('button', 'chip', 'Keep it'); no.type = 'button'; no.dataset.historyClearNo = '';
+    const n = shown().length;
+    clearBox.replaceChildren(el('span', 'history__ask', `Clear all ${n} ${n === 1 ? 'entry' : 'entries'}?`), yes, no);
+    no.focus();
   }
   function renderStars() {
     $('[data-stars]').replaceChildren(...stars.map((u) => miniRow(byUrl.get(u))));
@@ -544,7 +633,19 @@ const SHOPS = [
       const u = star.dataset.star;
       stars = stars.includes(u) ? stars.filter((x) => x !== u) : [u, ...stars];
       store.set(STORE.stars, stars);
-      renderStars();
+      keepFocus(renderStars);
+      return;
+    }
+    const link = e.target.closest('a[href]');
+    if (link) { if (byUrl.has(link.getAttribute('href'))) markVisit(link.getAttribute('href')); return; }
+    if (e.target.closest('[data-history-more]')) { historyOpen = !historyOpen; renderHistory(); return; }
+    if (e.target.closest('[data-history-clear]')) { askClear(true); return; }
+    if (e.target.closest('[data-history-clear-no]')) { askClear(false); clearButton.focus(); return; }
+    if (e.target.closest('[data-history-clear-yes]')) {
+      history = []; saveHistory(); historyOpen = false;
+      askClear(false); renderHistory();
+      $('#history-title').focus();
+      $('[data-announce]').textContent = 'History cleared.';
       return;
     }
     if (e.target.closest('[data-roll]')) { roll(); return; }
@@ -567,6 +668,11 @@ const SHOPS = [
       setTimeout(roll, smooth ? 450 : 0);
     }
   });
+  // a middle click opens the shop in a background tab; that is a visit too
+  document.addEventListener('auxclick', (e) => {
+    const link = e.button === 1 && e.target.closest('a[href]');
+    if (link && byUrl.has(link.getAttribute('href'))) markVisit(link.getAttribute('href'));
+  });
   // a control the pointer just pressed keeps focus; Space and Enter go back to rolling there
   let pressed = null;
   document.addEventListener('pointerdown', (e) => { pressed = e.target.closest('a, button'); });
@@ -576,7 +682,7 @@ const SHOPS = [
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
     const t = e.target;
     if (t.closest('input, select, textarea, [contenteditable]')) return;
-    if (t.closest('a, button, summary, [tabindex]') && t !== pressed) return;
+    if (t.closest('a, button, summary, [tabindex]:not([tabindex="-1"])') && t !== pressed) return;
     e.preventDefault();
     roll();
   });
@@ -586,7 +692,7 @@ const SHOPS = [
   renderBrowse();
   if (current) { setReel(reels.niche, locked || current.niche); setReel(reels.shop, current.name); }
   else if (locked) setReel(reels.niche, locked);
-  renderTicket(); renderRecent(); renderStars(); renderProgress(); renderLock();
+  renderTicket(); renderHistory(); renderStars(); renderProgress(); renderLock();
 })();
 </script>
 </body>
