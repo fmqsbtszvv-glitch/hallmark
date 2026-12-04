@@ -130,25 +130,21 @@ const SHOPS = [
         <p class="lead">Small shops with a deep focus, each one checked by hand.</p>
       </div>
 
-      <div class="machine__left">
+      <div class="machine__niche">
         <div class="reel reel--niche" data-reel="niche">
-          <div class="reel__window" aria-hidden="true"><ol class="reel__strip"><li><span data-count="niches">12</span>&nbsp;niches</li></ol></div>
+          <div class="reel__window is-rest" aria-hidden="true"><ol class="reel__strip"><li>Pantry and hot sauce</li><li><span data-count="niches">12</span>&nbsp;niches</li><li>Oddities</li></ol></div>
           <button class="lock" type="button" aria-pressed="false" disabled data-lock>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path class="lock__shut" d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/><path class="lock__open" d="M8.5 10.5V6.5a3.5 3.5 0 0 1 7 0"/></svg>
             <span>Lock niche</span>
           </button>
         </div>
-
-        <div class="machine__go">
-          <button class="btn btn--primary" type="button" data-roll>Roll</button>
-          <p class="machine__meta" data-js-only><span data-progress>59 shops in the deck</span><span class="kbd-hint">Space or Enter rolls</span></p>
-          <noscript><p class="machine__meta">Rolling needs JavaScript. Every shop is listed below.</p></noscript>
-        </div>
+        <p class="machine__meta" data-js-only><span data-progress>59 shops in the deck</span><span class="kbd-hint">Space or Enter pulls the lever</span></p>
+        <noscript><p class="machine__meta">Rolling needs JavaScript. Every shop is listed below.</p></noscript>
       </div>
 
       <article class="reel reel--shop" data-reel="shop" data-ticket aria-label="The shop you rolled">
-        <div class="reel__window" aria-hidden="true"><ol class="reel__strip"><li><span data-count="shops">59</span>&nbsp;shops</li></ol></div>
-        <p class="ticket__empty" data-ticket-empty data-js-only>Nothing rolled yet. Press Roll and two reels spin: a niche, then a shop inside it.</p>
+        <div class="reel__window is-rest" aria-hidden="true"><ol class="reel__strip"><li>Hydrangea Coffee Roasters</li><li><span data-count="shops">59</span>&nbsp;shops</li><li>Bone Clones</li></ol></div>
+        <p class="ticket__empty" data-ticket-empty data-js-only>Nothing rolled yet. Pull the lever and two reels spin: a niche, then a shop inside it.</p>
         <div class="ticket__result" data-ticket-result hidden>
           <h2 class="visually-hidden" data-field="name"></h2>
           <p class="ticket__why" data-field="why"></p>
@@ -167,6 +163,17 @@ const SHOPS = [
           </div>
         </div>
       </article>
+
+      <div class="lever" data-js-only>
+        <button class="lever__btn" type="button" data-roll data-lever aria-label="Pull the lever to roll">
+          <span class="lever__track" aria-hidden="true"></span>
+          <span class="lever__plate" aria-hidden="true"></span>
+          <span class="lever__arm" aria-hidden="true"></span>
+          <span class="lever__hub" aria-hidden="true"></span>
+          <span class="lever__knob" aria-hidden="true"></span>
+          <span class="lever__label" aria-hidden="true">Pull</span>
+        </button>
+      </div>
     </div>
   </section>
 
@@ -349,7 +356,6 @@ const SHOPS = [
   const niches = [...new Set(shops.map((s) => s.niche))];
   const inNiche = (n) => shops.filter((s) => s.niche === n);
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
   const day = (d) => { const t = new Date(d + 'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }); };
 
@@ -398,44 +404,111 @@ const SHOPS = [
     const u = deck.shift(); seen.push(u); saveDeck(); return byUrl.get(u);
   }
 
-  // Reels
+  // Reels. Each reel is a fixed strip that runs in order: the niche reel runs the niches, the shop reel
+  // runs every shop (or the locked niche's shops) in list order. The window shows the pay line with
+  // half of the row above and below it; symbols travel downward, as on a slot machine.
   const reels = { niche: $('[data-reel="niche"]'), shop: $('[data-reel="shop"]') };
-  const item = (text) => { const li = document.createElement('li'); li.textContent = text; return li; };
-  function setReel(reel, text) { $('.reel__strip', reel).replaceChildren(item(text)); }
-  function spin(reel, fillers, target, duration) {
+  const reelAt = new Map();   // reel -> { list, i, label }: what sits on the pay line
+  const item = (x) => { const li = document.createElement('li'); li.textContent = typeof x === 'string' ? x : x.name; return li; };
+  const wrap = (list, k) => list[((k % list.length) + list.length) % list.length];
+  const shopList = () => (locked ? inNiche(locked) : shops);
+  function rest(reel, list, i, label = null, fade = false) {
+    reelAt.set(reel, { list, i, label });
+    const win = $('.reel__window', reel);
+    win.classList.remove('is-rest');
+    $('.reel__strip', reel).replaceChildren(item(wrap(list, i + 1)), item(label ?? wrap(list, i)), item(wrap(list, i - 1)));
+    if (fade) requestAnimationFrame(() => win.classList.add('is-rest')); else win.classList.add('is-rest');
+  }
+  function restNiche() {
+    const n = locked || (current && current.niche);
+    if (n) rest(reels.niche, niches, niches.indexOf(n));
+    else rest(reels.niche, niches, 0, `${niches.length} niches`);
+  }
+  function restShop() {
+    const list = shopList();
+    const i = current ? list.indexOf(current) : -1;
+    if (i >= 0) rest(reels.shop, list, i);
+    else rest(reels.shop, list, 0, current ? current.name : `${list.length} shops`);
+  }
+  function spin(reel, list, t, minRows, duration) {
+    const was = reelAt.get(reel);
+    let c = was.label == null ? list.indexOf(wrap(was.list, was.i)) : -1;
+    const label = c < 0 ? (was.label ?? wrap(was.list, was.i)) : null;
+    if (c < 0) c = 0;
+    if (reduce.matches) { rest(reel, list, t); return Promise.resolve(); }
+    const n = list.length;
+    let rows = (((t - c) % n) + n) % n;
+    while (rows < minRows) rows += n;
+    // top to bottom: the row after the target, the target, everything back to the row now showing, and the one below it
     const strip = $('.reel__strip', reel);
-    if (reduce.matches) { strip.replaceChildren(item(target)); return Promise.resolve(); }
-    const from = strip.lastElementChild ? strip.lastElementChild.textContent : '';
-    // the strip: what showed last, the blur of fillers, the target, and one more so the overshoot has something to show
-    strip.replaceChildren(...[from, ...fillers, target, fillers[0] || from].map(item));
+    $('.reel__window', reel).classList.remove('is-rest');
+    const items = [];
+    for (let j = rows + 1; j >= -1; j--) items.push(item(j === 0 && label != null ? label : wrap(list, c + j)));
+    strip.replaceChildren(...items);
     const row = strip.firstElementChild.offsetHeight || 1;
-    const end = -(fillers.length + 1) * row;
-    const anim = strip.animate([
-      { transform: 'translateY(0)', easing: 'cubic-bezier(0.2, 0.55, 0.25, 1)' },
-      { transform: `translateY(${end - Math.min(18, row * 0.16)}px)`, offset: 0.86, easing: 'cubic-bezier(0.34, 1.5, 0.64, 1)' },
-      { transform: `translateY(${end}px)` },
+    const start = -rows * row;
+    const move = strip.animate([
+      { transform: `translateY(${start}px)`, easing: 'cubic-bezier(0.3, 0, 0.6, 1)' },
+      { transform: `translateY(${start - row * 0.22}px)`, offset: 0.08, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' },
+      { transform: `translateY(${Math.min(20, row * 0.2)}px)`, offset: 0.88, easing: 'cubic-bezier(0.3, 0, 0.3, 1)' },
+      { transform: 'translateY(0px)' },
     ], { duration, fill: 'forwards' });
-    return anim.finished.then(() => {
-      strip.replaceChildren(item(target)); anim.cancel();
+    strip.animate([
+      { filter: 'blur(0px)' }, { filter: 'blur(0px)', offset: 0.08 }, { filter: 'blur(1.6px)', offset: 0.22 },
+      { filter: 'blur(1.2px)', offset: 0.6 }, { filter: 'blur(0px)', offset: 0.8 }, { filter: 'blur(0px)' },
+    ], { duration });
+    return move.finished.then(() => {
+      rest(reel, list, t, null, true); move.cancel();
       reel.classList.remove('is-landed'); void reel.offsetWidth; reel.classList.add('is-landed');
     });
   }
-  function fillers(pool, avoid, n) {
-    const out = []; let prev = avoid;
-    for (let i = 0; i < n; i++) { let t = pick(pool); if (pool.length > 1) while (t === prev) t = pick(pool); out.push(t); prev = t; }
-    return out;
-  }
 
-  async function roll() {
+  // The lever: a pink knob on an arm that swings down past its hub toward you, then springs back.
+  // `set(p)` draws it at p (0 up, 1 all the way down); dragging sets p directly.
+  const lever = (() => {
+    const btn = $('[data-lever]');
+    const knob = $('.lever__knob', btn), arm = $('.lever__arm', btn), hub = $('.lever__hub', btn);
+    let pull = 0, raf = 0;
+    const travel = () => 2 * (hub.offsetTop + hub.offsetHeight / 2 - (knob.offsetTop + knob.offsetHeight / 2));
+    function set(p) {
+      pull = p;
+      const near = Math.sin(Math.PI * Math.min(1, Math.max(0, p)));
+      knob.style.transform = `translateY(${(p * travel()).toFixed(1)}px) scale(${(1 + 0.14 * near).toFixed(3)})`;
+      arm.style.transform = `scaleY(${(1 - 2 * p).toFixed(3)})`;
+    }
+    function tween(to, ms, ease) {
+      cancelAnimationFrame(raf);
+      const from = pull;
+      if (reduce.matches || ms <= 0) { set(to); return Promise.resolve(); }
+      return new Promise((done) => {
+        const t0 = performance.now();
+        const step = (now) => {
+          const k = Math.min(1, (now - t0) / ms);
+          if (k < 1) { set(from + (to - from) * ease(k)); raf = requestAnimationFrame(step); } else { set(to); done(); }
+        };
+        raf = requestAnimationFrame(step);
+      });
+    }
+    const easeIn = (k) => k * k;
+    const spring = (k) => 1 - Math.exp(-8 * k) * Math.cos(10 * k);
+    return {
+      btn, travel, set,
+      down: (from = 0) => { set(Math.max(pull, from)); return tween(1, 170 * (1 - pull), easeIn); },
+      back: () => tween(0, 650, spring),
+    };
+  })();
+
+  async function roll(from = 0) {
     if (rolling || !shops.length) return;
     rolling = true;
     const btn = $('[data-roll]'); btn.setAttribute('aria-busy', 'true');
+    await lever.down(from);
+    lever.back();
     reels.shop.classList.add('is-rolling');
     const shop = draw();
-    const nichePool = niches.length > 1 ? niches : [shop.niche, shop.niche];
-    const shopPool = (locked ? inNiche(locked) : shops).map((s) => s.name);
-    const spins = [spin(reels.shop, fillers(shopPool, shop.name, locked ? 14 : 22), shop.name, locked ? 1250 : 1700)];
-    if (!locked) spins.push(spin(reels.niche, fillers(nichePool, shop.niche, 12), shop.niche, 950));
+    const list = shopList();
+    const spins = [spin(reels.shop, list, list.indexOf(shop), locked ? 14 : 24, locked ? 1300 : 1650)];
+    if (!locked) spins.push(spin(reels.niche, niches, niches.indexOf(shop.niche), 14, 1000));
     await Promise.all(spins);
     current = shop;
     history.unshift({ u: shop.url, t: Date.now(), r: 1 });
@@ -648,12 +721,12 @@ const SHOPS = [
       $('[data-announce]').textContent = 'History cleared.';
       return;
     }
-    if (e.target.closest('[data-roll]')) { roll(); return; }
+    if (e.target.closest('[data-roll]')) { if (performance.now() > dragClickUntil) roll(); return; }
     if (e.target.closest('[data-lock]')) {
       if (rolling) return;
       locked = locked ? null : (current && current.niche) || null;
       store.set(STORE.lock, locked);
-      renderLock(); renderProgress();
+      restShop(); renderLock(); renderProgress();
       return;
     }
     const go = e.target.closest('[data-roll-niche]');
@@ -661,13 +734,39 @@ const SHOPS = [
       if (rolling) return;
       locked = go.dataset.rollNiche;
       store.set(STORE.lock, locked);
-      setReel(reels.niche, locked);
+      restNiche(); restShop();
       renderLock(); renderProgress();
       const smooth = !reduce.matches;
       document.getElementById('roller').scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
       setTimeout(roll, smooth ? 450 : 0);
     }
   });
+  // Dragging the lever: pull it past halfway and let go to roll; short of that it springs back.
+  // A plain press is a click, which pulls it all the way.
+  let drag = null, dragClickUntil = 0;
+  lever.btn.addEventListener('pointerdown', (e) => {
+    if (rolling || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    drag = { y: e.clientY, moved: false, p: 0 };
+    lever.btn.setPointerCapture(e.pointerId);
+  });
+  lever.btn.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dy = e.clientY - drag.y;
+    if (!drag.moved && Math.abs(dy) < 6) return;
+    drag.moved = true;
+    drag.p = Math.max(0, Math.min(1, dy / lever.travel()));
+    lever.set(drag.p);
+  });
+  const endDrag = (cancelled) => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (!d.moved) return;
+    dragClickUntil = performance.now() + 400;
+    if (!cancelled && d.p >= 0.5) roll(d.p); else lever.back();
+  };
+  lever.btn.addEventListener('pointerup', () => endDrag(false));
+  lever.btn.addEventListener('pointercancel', () => endDrag(true));
+
   // a middle click opens the shop in a background tab; that is a visit too
   document.addEventListener('auxclick', (e) => {
     const link = e.button === 1 && e.target.closest('a[href]');
@@ -690,8 +789,7 @@ const SHOPS = [
   // First paint
   renderCounts();
   renderBrowse();
-  if (current) { setReel(reels.niche, locked || current.niche); setReel(reels.shop, current.name); }
-  else if (locked) setReel(reels.niche, locked);
+  restNiche(); restShop();
   renderTicket(); renderHistory(); renderStars(); renderProgress(); renderLock();
 })();
 </script>
